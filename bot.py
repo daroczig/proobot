@@ -42,11 +42,32 @@ async def on_message(message):
         return
 
     if message.channel.name in ["game", "szamalos", "szamolos-v2"]:
+        # enforce valid integer
         if not re.match(r"^-?\d+$", message.content.strip()):
             logger.info(
                 f"Deleting non-integer message '{message.content}' from @{message.author} in #{message.channel.name}"
             )
             await message.delete()
+            return
+
+        # enforce increasing/decreasing sequence
+        current_number = int(message.content.strip())
+        try:
+            async for last_message in message.channel.history(limit=2):
+                if last_message.id != message.id:
+                    if re.match(r"^-?\d+$", last_message.content.strip()):
+                        last_number = int(last_message.content.strip())
+                        good_numbers = [last_number + 1]
+                        if message.channel.name in ["game", "szamolos-v2"]:
+                            good_numbers.append(last_number - 1)
+                        if current_number not in good_numbers:
+                            logger.info(
+                                f"Deleting wrong number message '{current_number}' (should be {good_numbers}) from @{message.author} in #{message.channel.name}"
+                            )
+                            await message.delete()
+                    break
+        except Exception as e:
+            logger.error(f"Error fetching message history: {e}")
 
 
 client.run(os.getenv("DISCORD_TOKEN"))
