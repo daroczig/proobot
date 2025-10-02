@@ -7,22 +7,13 @@ import discord
 
 # set up logging
 logging.getLogger("discord.http").setLevel(logging.INFO)
-logger = logging.getLogger("discord")
-logger.handlers.clear()
-logger.setLevel(logging.INFO)
-formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-handlers = [
-    logging.StreamHandler(),
-    logging.handlers.RotatingFileHandler(
-        filename="discord.log",
-        encoding="utf-8",
-        maxBytes=32 * 1024 * 1024,
-        backupCount=5,
-    ),
-]
-for handler in handlers:
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+handler = logging.StreamHandler()
+handler.setFormatter(
+    logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+)
+logger.addHandler(handler)
 
 # set up discord client
 intents = discord.Intents.default()
@@ -33,7 +24,7 @@ client = discord.Client(intents=intents)
 # bot actions
 @client.event
 async def on_ready():
-    logger.info(f"We have logged in as {client.user}")
+    logger.info(f"Bot logged in as {client.user}")
 
 
 @client.event
