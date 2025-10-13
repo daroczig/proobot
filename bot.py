@@ -1,5 +1,4 @@
 import logging
-import logging.handlers
 import os
 import re
 
@@ -25,6 +24,14 @@ client = discord.Client(intents=intents)
 @client.event
 async def on_ready():
     logger.info(f"Bot logged in as {client.user}")
+
+
+@client.event
+async def on_member_join(member):
+    logger.info(f"Member joined: {member.name}")
+    await member.add_roles(
+        discord.utils.get(member.guild.roles, name="bros"), reason="default role"
+    )
 
 
 @client.event
