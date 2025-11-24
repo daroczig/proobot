@@ -36,6 +36,9 @@ async def on_member_join(member):
 
 @client.event
 async def on_message(message):
+    logger.info(
+        f"Message received: '{message.content}' from @{message.author} in #{message.channel.name}"
+    )
     if message.author == client.user:
         return
 
